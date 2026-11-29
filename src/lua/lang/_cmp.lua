@@ -13,3 +13,12 @@ cmp.setup({
         { name = "path" },
     },
 })
+
+-- SQL: table / column names from the file's database first (lang/database.lua)
+cmp.setup.filetype({ "sql", "mysql", "plsql" }, {
+    sources = {
+        { name = "vim-dadbod-completion" },
+        { name = "nvim_lsp" },
+        { name = "buffer" },
+    },
+})

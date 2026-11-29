@@ -100,6 +100,11 @@ require('lualine').setup({
     },
     sections = {
         lualine_c = { { 'filename', path = 2 } }, -- `path = 1` shows relative path
+        -- 🛢 database connection of this SQL file (lang/database.lua)
+        lualine_x = {
+            function() return require("lang.database").statusline() end,
+            'encoding', 'fileformat', 'filetype',
+        },
     },
 })
 

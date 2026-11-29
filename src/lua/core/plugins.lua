@@ -60,6 +60,22 @@ require("lazy").setup({
         { "stevearc/conform.nvim" },
         { "mfussenegger/nvim-lint" },
 
+        -- 🛢 Database: table/column autocomplete + schema sidebar (configured in lang/database.lua)
+        { "tpope/vim-dadbod",                    lazy = false },
+        {
+            "kristijanhusak/vim-dadbod-ui",
+            dependencies = { "tpope/vim-dadbod" },
+            cmd = { "DBUI", "DBUIToggle", "DBUIAddConnection", "DBUIFindBuffer" },
+        },
+        {
+            "kristijanhusak/vim-dadbod-completion",
+            dependencies = { "tpope/vim-dadbod" },
+            ft = { "sql", "mysql", "plsql" },
+            -- Connecting is handled by lang/database.lua: after the file is shown, with a
+            -- timeout, one short message on failure and no retry on every keystroke.
+            config = function() require("lang.database").setup_completion() end,
+        },
+
         -- 🐞 Debugging (Lazy load when starting a debugging session)
         { "mfussenegger/nvim-dap",         cmd = "DapToggleBreakpoint" },
 
