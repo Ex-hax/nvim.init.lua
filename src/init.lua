@@ -23,6 +23,7 @@ require("core.options") -- General settings (line numbers, search, etc.)
 require("core.keymaps") -- Keybindings
 require("core.diagnostic")
 require("core.commands.__init__")
+require("core.update_alert") -- one-line "plugin updates available" (after login)
 
 -- ───────────────────────────────────────────────────────────
 -- 🎨 UI & Appearance

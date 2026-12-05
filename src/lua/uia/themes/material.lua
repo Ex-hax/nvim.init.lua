@@ -102,6 +102,12 @@ require('lualine').setup({
         lualine_c = { { 'filename', path = 2 } }, -- `path = 1` shows relative path
         -- 🛢 database connection of this SQL file (lang/database.lua)
         lualine_x = {
+            -- 🔄 number of plugin updates available (only when there are some) → :Lazy update
+            {
+                function() return require("lazy.status").updates() end,
+                cond = function() return require("lazy.status").has_updates() end,
+                color = { fg = "#FFCB6B" },
+            },
             function() return require("lang.database").statusline() end,
             'encoding', 'fileformat', 'filetype',
         },
