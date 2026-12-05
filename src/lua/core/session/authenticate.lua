@@ -29,6 +29,11 @@ end
 --   on_success()  called after a correct login (e.g. to load the session)
 local active = false
 
+-- Is the login box open right now? (other code waits with its messages, e.g. core/update_alert.lua)
+function authenticate.is_active()
+    return active
+end
+
 function authenticate.login(on_success)
     if active then return end
 
@@ -108,6 +113,13 @@ function authenticate.login(on_success)
     -- Capture every key while the box is open; returning "" discards it
     vim.on_key(function(_, typed)
         if stage == "done" or typed == nil or typed == "" then return "" end
+        -- A "Press ENTER" / "-- More --" prompt is on screen (e.g. a startup message):
+        -- let Enter / Esc / Space through to close it, else nothing could, and the
+        -- box would look frozen. Other keys are still blocked, and not typed into the box.
+        if vim.api.nvim_get_mode().mode:sub(1, 1) == "r" then
+            if typed == KEY.cr or typed == KEY.nl or typed == KEY.esc or typed == " " then return nil end
+            return ""
+        end
         local changed = true
         if typed == KEY.cr or typed == KEY.nl then
             if stage == "username" then

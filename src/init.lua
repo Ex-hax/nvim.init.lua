@@ -23,6 +23,7 @@ require("core.options") -- General settings (line numbers, search, etc.)
 require("core.keymaps") -- Keybindings
 require("core.diagnostic")
 require("core.commands.__init__")
+require("core.update_alert") -- one-line "plugin updates available" (after login)
 
 -- ───────────────────────────────────────────────────────────
 -- 🎨 UI & Appearance
@@ -52,6 +53,7 @@ require("lang.mason_lsp")  -- mason lsp
 require("lang.lsp")        -- LSP (Uncomment if using)
 require("lang.comment")    -- Comment/Uncomment code
 require("lang.format")     -- Formatter & linter (SQL: sqlfluff)
+require("lang.database")   -- SQL autocomplete from the database + schema sidebar
 
 -- ───────────────────────────────────────────────────────────
 -- 🔎 Code Navigation & Search

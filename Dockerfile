@@ -49,6 +49,16 @@ RUN PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin pipx install "sqlfluff==3.3.
 # Default settings (postgres + jinja + fake Airflow variables); project configs override it
 COPY docker/sqlfluff.cfg /root/.sqlfluff
 
+# Database clients used by vim-dadbod (lang/database.lua) to read table / column names:
+#   psql   → DWS (PostgreSQL-compatible)      mysql → MySQL
+#   sqlcmd → MSSQL (Microsoft's go-sqlcmd; the apt mssql-tools package has no arm64 build)
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client default-mysql-client bzip2 && \
+    rm -rf /var/lib/apt/lists/* && \
+    printf '[client]\nconnect-timeout=5\n' > /etc/mysql/conf.d/client-timeout.cnf && \
+    curl -fL https://github.com/microsoft/go-sqlcmd/releases/download/v1.11.0/sqlcmd-linux-arm64.tar.bz2 \
+      | tar -xj -C /usr/local/bin sqlcmd && \
+    sqlcmd --version
+
 RUN curl -fLo nvim-linux-arm64.tar.gz https://github.com/neovim/neovim/releases/download/v0.11.4/nvim-linux-arm64.tar.gz && \
 # COPY ./nvim-linux-arm64.tar.gz ./nvim-linux-arm64.tar.gz
 # RUN

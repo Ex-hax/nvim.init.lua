@@ -60,11 +60,44 @@ require("lazy").setup({
         { "stevearc/conform.nvim" },
         { "mfussenegger/nvim-lint" },
 
+        -- 🛢 Database: table/column autocomplete + schema sidebar (configured in lang/database.lua)
+        { "tpope/vim-dadbod",                    lazy = false },
+        {
+            "kristijanhusak/vim-dadbod-ui",
+            dependencies = { "tpope/vim-dadbod" },
+            cmd = { "DBUI", "DBUIToggle", "DBUIAddConnection", "DBUIFindBuffer" },
+        },
+        {
+            "kristijanhusak/vim-dadbod-completion",
+            dependencies = { "tpope/vim-dadbod" },
+            ft = { "sql", "mysql", "plsql" },
+            -- Connecting is handled by lang/database.lua: after the file is shown, with a
+            -- timeout, one short message on failure and no retry on every keystroke.
+            config = function() require("lang.database").setup_completion() end,
+        },
+
         -- 🐞 Debugging (Lazy load when starting a debugging session)
         { "mfussenegger/nvim-dap",         cmd = "DapToggleBreakpoint" },
 
         -- 🔄 Git Integration (Lazy load when opening a git file)
         { "lewis6991/gitsigns.nvim",       event = "BufRead" },
+
+        -- 🔀 Side-by-side git diff of all changed files + history of a file
+        --   <leader>gd  what changed (vs last commit)    <leader>gh  history of this file
+        --   <leader>gH  history of the whole repo        <leader>gq  close the diff tab
+        --   Inside: Tab / S-Tab next/prev file, - stage/unstage, ]x [x next/prev conflict
+        {
+            "sindrets/diffview.nvim",
+            cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewFileHistory", "DiffviewToggleFiles" },
+            keys = {
+                { "<leader>gd", "<cmd>DiffviewOpen<cr>",          desc = "Git diff (changed files)" },
+                { "<leader>gh", "<cmd>DiffviewFileHistory %<cr>", desc = "Git history of this file" },
+                { "<leader>gH", "<cmd>DiffviewFileHistory<cr>",   desc = "Git history of the repo" },
+                { "<leader>gh", ":DiffviewFileHistory<cr>",       mode = "v", desc = "Git history of selected lines" },
+                { "<leader>gq", "<cmd>DiffviewClose<cr>",         desc = "Close git diff" },
+            },
+            opts = { enhanced_diff_hl = true },
+        },
 
         -- 🔎 Fuzzy Finder (Lazy load when using Telescope)
         { "nvim-telescope/telescope.nvim", dependencies = { "nvim-lua/plenary.nvim" }, cmd = "Telescope" },
@@ -111,5 +144,8 @@ require("lazy").setup({
         },
     },
     install = { colorscheme = { "material" } }, -- You can change this to "tokyonight"
-    checker = { enabled = true },
+    -- Check for plugin updates in the background. lazy's own report (a multi-line
+    -- list) is off: it opened a "Press ENTER" prompt under the login box and froze
+    -- it. core/update_alert.lua shows a one-line alert instead, after login.
+    checker = { enabled = true, notify = false },
 })

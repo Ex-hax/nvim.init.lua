@@ -44,6 +44,7 @@ id_ecdsa*
 
 # ── Local-only login data (see core/session/authenticate.lua) ──
 src/lua/core/session/user.lua
+src/lua/lang/db_folders.lua
 
 # ── Claude Code local settings ────────────────────────────
 .claude/settings.local.json
