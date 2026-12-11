@@ -1,24 +1,29 @@
 -- ───────────────────────────────────────────────────────────
--- 🎨 UI & Theme Configuration
+-- 🎨 tokyonight theme settings (same look-and-feel choices as material)
+--   Applied automatically right before tokyonight loads (uia/themes/common.lua):
+--     try it live:     :colorscheme tokyonight
+--     make it default: init.lua → require("uia.themes.common").use("tokyonight")
 -- ───────────────────────────────────────────────────────────
 
-require("tokyonight").setup({})
+require("tokyonight").setup({
+    style = "night", -- "storm", "moon", "night" or "day"
 
--- Lua
-require('lualine').setup {
-    options = {
-        -- ... your lualine config
-        theme = 'tokyonight'
-        -- ... your lualine config
+    -- Transparent: use the terminal's (iTerm2 blurred) background
+    transparent = true,
+    styles = {
+        -- Plain text like material (tokyonight makes comments/keywords italic by default)
+        comments = { italic = false },
+        keywords = { italic = false },
+        functions = {},
+        variables = {},
+        sidebars = "transparent", -- file tree, help, …
+        floats = "transparent",   -- popups (hints, :Lazy, …) too, like material
     },
-    sections = {
-        lualine_c = { { 'filename', path = 2 } }, -- `path = 1` shows relative path
-    },
-}
 
-require("ibl").setup {
-    -- indent = { char = "│" }, -- Change to '┆' or '¦' if you prefer
-    scope = { enabled = true } -- Enables function-level guides
-}
-
-vim.cmd("colorscheme tokyonight")
+    on_highlights = function(hl, c)
+        -- Same line-number colour as material (colors.editor.line_numbers)
+        hl.LineNr = { fg = "#a6f7eb" }
+        -- Darker background for the cursor line (material: contrast.cursor_line)
+        hl.CursorLine = { bg = c.bg_highlight }
+    end,
+})

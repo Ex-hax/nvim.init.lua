@@ -15,6 +15,11 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
+-- Leader key must be set BEFORE lazy.nvim loads: plugin shortcuts written as
+-- <leader>… (diffview <leader>gd, Claude <leader>ac, …) are created right away
+-- with whatever the leader is at that moment (otherwise the default "\").
+vim.g.mapleader = " "
+
 -- ───────────────────────────────────────────────────────────
 -- 🔧 Core Configurations
 -- ───────────────────────────────────────────────────────────
@@ -28,8 +33,9 @@ require("core.update_alert") -- one-line "plugin updates available" (after login
 -- ───────────────────────────────────────────────────────────
 -- 🎨 UI & Appearance
 -- ───────────────────────────────────────────────────────────
-require("uia.themes.material") -- Default UI Theme
--- require("uia.themes.tokyonight")  -- Default UI Theme
+-- Default theme: "material" or "tokyonight" (settings in uia/themes/<name>.lua).
+-- Switching live with :colorscheme tokyonight keeps the same transparent look.
+require("uia.themes.common").use("material")
 
 -- ───────────────────────────────────────────────────────────
 -- 🔧 Custom dashboard
