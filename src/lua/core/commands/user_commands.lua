@@ -97,24 +97,25 @@ if authenticate.enabled() then
 end
 
 -- Named sessions
---   :Saves [name]   save (prompts for a name if omitted)
---   :Loads [name]   switch to a session (picker if omitted)
---   :Dels  [name]   delete a session (picker if omitted)
+--   :SessionSave   [name]   save (prompts for a name if omitted)
+--   :SessionLoad   [name]   switch to a session (picker if omitted)
+--   :SessionDelete [name]   delete a session (picker if omitted)
+--   (type :Session then Tab to see all three)
 local function complete_sessions(arg_lead)
     return vim.tbl_filter(function(n)
         return n:find(arg_lead, 1, true) == 1
     end, session:list())
 end
 
-api.nvim_create_user_command("Saves", function(opts)
+api.nvim_create_user_command("SessionSave", function(opts)
     session:save(opts.args)
 end, { nargs = "?", complete = complete_sessions })
 
-api.nvim_create_user_command("Loads", function(opts)
+api.nvim_create_user_command("SessionLoad", function(opts)
     session:load(opts.args)
 end, { nargs = "?", complete = complete_sessions })
 
-api.nvim_create_user_command("Dels", function(opts)
+api.nvim_create_user_command("SessionDelete", function(opts)
     session:delete(opts.args)
 end, { nargs = "?", complete = complete_sessions })
 
