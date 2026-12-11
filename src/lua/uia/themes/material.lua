@@ -1,5 +1,8 @@
 -- ───────────────────────────────────────────────────────────
--- 🎨 UI & Theme Configuration
+-- 🎨 material theme settings
+--   Applied automatically right before material loads (uia/themes/common.lua),
+--   at startup or with :colorscheme material. Status line, indent guides and
+--   transparency for every theme: uia/themes/common.lua
 -- ───────────────────────────────────────────────────────────
 
 local opt = vim.opt
@@ -66,7 +69,9 @@ require('material').setup({
     },
 
     disable = {
-        colored_cursor = false, -- Disable the colored cursor
+        -- true: don't let material change the cursor shape (it forces a block in
+        -- normal mode on every :colorscheme material); ours is in core/commands/auto_commands.lua
+        colored_cursor = true,
         borders = false,        -- Disable borders between vertically split windows
         background = true,      -- Transparent: use the terminal's (iTerm2 blurred) background
         term_colors = false,    -- Prevent the theme from setting terminal colors
@@ -93,45 +98,3 @@ require('material').setup({
     custom_highlights = {}, -- Overwrite highlights with your own
 })
 
-
-require('lualine').setup({
-    options = {
-        theme = 'material-stealth',
-    },
-    sections = {
-        lualine_c = { { 'filename', path = 2 } }, -- `path = 1` shows relative path
-        -- 🛢 database connection of this SQL file (lang/database.lua)
-        lualine_x = {
-            -- 🔄 number of plugin updates available (only when there are some) → :Lazy update
-            {
-                function() return require("lazy.status").updates() end,
-                cond = function() return require("lazy.status").has_updates() end,
-                color = { fg = "#FFCB6B" },
-            },
-            function() return require("lang.database").statusline() end,
-            'encoding', 'fileformat', 'filetype',
-        },
-    },
-})
-
-require("ibl").setup {
-    -- indent = { char = "│" }, -- Change to '┆' or '¦' if you prefer
-    scope = { enabled = true } -- Enables function-level guides
-}
-
--- Transparent background: also clear the side panels and gutters the theme
--- still paints (keeps each group's text colour, only removes its background).
-local transparent_groups = {
-    "Normal", "NormalNC", "SignColumn", "EndOfBuffer", "LineNr", "FoldColumn",
-    "NeoTreeNormal", "NeoTreeNormalNC", "NeoTreeEndOfBuffer",
-}
-local function clear_backgrounds()
-    for _, group in ipairs(transparent_groups) do
-        local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
-        hl.bg, hl.ctermbg = nil, nil
-        vim.api.nvim_set_hl(0, group, hl)
-    end
-end
-vim.api.nvim_create_autocmd("ColorScheme", { pattern = "material", callback = clear_backgrounds })
-
-vim.cmd("colorscheme material")

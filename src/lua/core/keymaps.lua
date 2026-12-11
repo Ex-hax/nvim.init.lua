@@ -1,8 +1,6 @@
 -- ───────────────────────────────────────────────────────────
 -- ⌨️ Keybindings
 -- ───────────────────────────────────────────────────────────
-local Echo = require("utils.echo")
-
 local keymap = vim.keymap.set
 local opts = { noremap = true, silent = true }
 
@@ -88,13 +86,5 @@ keymap("x", "<C-/>", function()
     require('Comment.api').toggle.linewise(vim.fn.visualmode())
 end, opts)
 
-keymap("n", "T", function()
-    local WindowsTerminal = require("devtools.terminal")
-    Echo.message_with_icon({ msg = 'Opening WindowsTerminal ...' })
-    local success, err = pcall(WindowsTerminal.open)
-    if not success then
-        Echo.message_with_icon({ icon = '❌', msg = 'Failed to open Windows Terminal: ' .. err })
-    else
-        Echo.message_with_icon({ icon = '✅', msg = 'Opened WindowsTerminal success!' })
-    end
-end, opts)
+-- File tree: Shift-t opens / closes it (same as :Tree)
+keymap("n", "T", "<Cmd>Tree<CR>", vim.tbl_extend("force", opts, { desc = "Toggle file tree" }))
