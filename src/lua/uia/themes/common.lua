@@ -39,6 +39,27 @@ local function clear_backgrounds()
     end
 end
 
+-- Search matches: white text on grey (same for every theme). material's own
+-- is "background colour on white", and with a transparent background that
+-- means NO text colour on white: unreadable.
+--   Search      every match             dark grey
+--   CurSearch   the match under cursor  lighter grey, bold — also while typing /…
+-- material also passes these to its custom_highlights (uia/themes/material.lua):
+-- it loads some colours a moment AFTER the theme switch, which would undo ours.
+local every_match = { fg = "#e5e9f0", bg = "#3e4452" }
+local current_match = { fg = "#ffffff", bg = "#646c7d", bold = true }
+M.search_highlights = {
+    Search = every_match,
+    CurSearch = current_match,
+    IncSearch = current_match,
+    HlSearchNear = current_match,
+    HlSearchLensNear = current_match,
+}
+
+local function set_search_colors()
+    for group, hl in pairs(M.search_highlights) do vim.api.nvim_set_hl(0, group, hl) end
+end
+
 local function setup_statusline(theme)
     require('lualine').setup({
         options = {
@@ -79,6 +100,7 @@ vim.api.nvim_create_autocmd("ColorScheme", {
     group = group,
     callback = function(ev)
         clear_backgrounds()
+        set_search_colors()
         setup_statusline(theme_for(ev.match))
     end,
 })
