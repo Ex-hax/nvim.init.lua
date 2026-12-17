@@ -33,25 +33,18 @@ local function hlslens_start()
     require('hlslens').start()
 end
 
-keymap('n', '<C-g>', function()
-    vim.cmd('normal! N')
-    hlslens_start()
-end, opts)
-
-keymap('n', '<C-t>', function()
+-- Next / previous search match: Ctrl-g = next, Ctrl-t = previous.
+-- Same direction as Neovim's own Ctrl-g / Ctrl-t while still typing /…,
+-- and as Ctrl-g / Ctrl-t in completion and command hint lists.
+keymap({ 'n', 'i' }, '<C-g>', function()
     vim.cmd('normal! n')
     hlslens_start()
-end, opts)
+end, vim.tbl_extend("force", opts, { desc = "Next search match" }))
 
-keymap('i', '<C-g>', function()
+keymap({ 'n', 'i' }, '<C-t>', function()
     vim.cmd('normal! N')
     hlslens_start()
-end, opts)
-
-keymap('i', '<C-t>', function()
-    vim.cmd('normal! n')
-    hlslens_start()
-end, opts)
+end, vim.tbl_extend("force", opts, { desc = "Previous search match" }))
 
 keymap('n', '*', function()
     vim.cmd('normal! *')

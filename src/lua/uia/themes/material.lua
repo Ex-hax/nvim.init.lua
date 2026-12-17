@@ -95,6 +95,8 @@ require('material').setup({
         -- colors.lsp.error = "#SOME_COLOR"
     end,                    -- If you want to override the default colors, set this to a function
 
-    custom_highlights = {}, -- Overwrite highlights with your own
+    -- Overwrite highlights with your own. Grey search matches (uia/themes/common.lua):
+    -- must be here, material sets its own search colours after the theme switch
+    custom_highlights = require("uia.themes.common").search_highlights,
 })
 
