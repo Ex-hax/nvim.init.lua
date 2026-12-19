@@ -21,7 +21,9 @@ require("lazy").setup({
         { "nvim-tree/nvim-web-devicons",     lazy = false },
 
         -- 🎨 Syntax Highlighting (Lazy load when a buffer is read)
-        { "nvim-treesitter/nvim-treesitter", build = ":TSUpdate",                              event = "BufReadPost" },
+        --   branch "master": the default branch is now "main", a rewrite without
+        --   require("nvim-treesitter.configs") (used in lang/treesitter.lua)
+        { "nvim-treesitter/nvim-treesitter", branch = "master", build = ":TSUpdate",           event = "BufReadPost" },
 
         -- Comment
         { "numToStr/Comment.nvim" },

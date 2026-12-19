@@ -10,4 +10,5 @@
 *.tar.gz
 docs
 nvim.sh
+nvim.ps1
 docker-compose*.yml

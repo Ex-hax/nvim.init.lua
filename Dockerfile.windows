@@ -1,0 +1,68 @@
+# Neovim container for a Windows PC (Docker Desktop, WSL 2 backend, x86_64).
+# Same tools as the Mac image (Dockerfile), with these differences:
+#   • x86_64 downloads (Neovim, sqlcmd) instead of arm64
+#   • no corporate CA / VPN workaround (personal network); certs/ and *.crt are
+#     kept out of the build context by Dockerfile.windows.dockerignore
+#   • zsh is installed so `chsh` works; no root password is set
+# Build / run: see docs/windows-docker.md
+FROM ubuntu:24.04
+
+ENV GIT_DISCOVERY_ACROSS_FILESYSTEM=1
+ENV TERM=xterm-256color
+ENV CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+
+# Base tools
+RUN apt-get update && apt-get install -y --no-install-recommends \
+  ca-certificates \
+  curl \
+  tar \
+  bzip2 \
+  unzip \
+  git \
+  zsh \
+  fzf \
+  ripgrep \
+  fd-find \
+  build-essential \
+  gcc \
+  lua5.4 \
+  lua5.4-dev \
+  luarocks \
+  nodejs \
+  npm \
+  openjdk-17-jdk \
+  python3 \
+  python3-pip \
+  python3-venv \
+  pipx \
+  && rm -rf /var/lib/apt/lists/*
+
+# sqlfluff: SQL / Jinja (Airflow) formatter + linter used by Neovim (lang/format.lua)
+RUN PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin pipx install "sqlfluff==3.3.0"
+# Default settings (postgres + jinja + fake Airflow variables); project configs override it
+COPY docker/sqlfluff.cfg /root/.sqlfluff
+
+# Database clients used by vim-dadbod (lang/database.lua):
+#   psql → DWS (PostgreSQL-compatible)   mysql → MySQL   sqlcmd → MSSQL (go-sqlcmd)
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client default-mysql-client && \
+    rm -rf /var/lib/apt/lists/* && \
+    printf '[client]\nconnect-timeout=5\n' > /etc/mysql/conf.d/client-timeout.cnf && \
+    curl -fL https://github.com/microsoft/go-sqlcmd/releases/download/v1.11.0/sqlcmd-linux-amd64.tar.bz2 \
+      | tar -xj -C /usr/local/bin sqlcmd && \
+    sqlcmd --version
+
+# Neovim (x86_64 build)
+RUN curl -fLo /tmp/nvim.tar.gz https://github.com/neovim/neovim/releases/download/v0.11.4/nvim-linux-x86_64.tar.gz && \
+    tar -xzf /tmp/nvim.tar.gz -C /opt && \
+    mv /opt/nvim-linux-x86_64 /opt/nvim && \
+    ln -s /opt/nvim/bin/nvim /usr/local/bin/nvim && \
+    rm /tmp/nvim.tar.gz
+
+# Claude Code CLI (used by coder/claudecode.nvim inside Neovim)
+RUN npm install -g @anthropic-ai/claude-code
+
+# Neovim config, baked into the image. Normal use: change ./src, then rebuild.
+# For development, docker-compose.dev.yml bind-mounts ./src over this copy.
+COPY ./src /root/.config/nvim
+
+RUN chsh -s /bin/zsh root

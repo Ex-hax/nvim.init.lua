@@ -1,0 +1,29 @@
+# Windows PC (Docker Desktop). See docs/windows-docker.md.
+#   Build + start:  docker compose -f docker-compose.windows.yml up -d --build
+#   Open Neovim:    .\nvim.ps1        (or: docker exec -it nvim nvim)
+#   Dev mode (live ./src, no rebuilds):
+#     docker compose -f docker-compose.windows.yml -f docker-compose.dev.yml up -d
+#
+# Project folder: set NVIM_WORK_DIR (e.g. in a .env file next to this file),
+# default is the "work" folder in your Windows user profile.
+services:
+  nvim_docker:
+    build:
+      context: .
+      dockerfile: Dockerfile.windows
+    image: nvim-docker-windows
+    container_name: nvim
+    volumes:
+      - ${NVIM_WORK_DIR:-~/work}:/home/work   # Project code
+      - nvim_data:/root/.local/share/nvim     # plugins, Mason, sessions, DB connections
+      - claude_config:/root/.claude           # Claude Code login + conversations
+    working_dir: /home/work
+    environment:
+      - CLAUDE_CONFIG_DIR=/root/.claude
+      - COLORTERM=truecolor
+    stdin_open: true
+    tty: true
+
+volumes:
+  nvim_data:
+  claude_config:

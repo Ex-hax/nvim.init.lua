@@ -1,0 +1,23 @@
+# Build-context ignore file used only by Dockerfile.windows
+# (BuildKit uses <Dockerfile>.dockerignore instead of .dockerignore).
+# The Windows image needs only: Dockerfile.windows, docker/, src/
+# No corporate CA: certs/ and every certificate/key file stay out.
+certs
+**/*.crt
+**/*.cer
+**/*.pem
+**/*.key
+.git
+.gitignore
+.git-credentials
+.claude
+.env
+.env.*
+**/.DS_Store
+**/*.bak
+*.tar.gz
+docs
+nvim.sh
+nvim.ps1
+docker-compose*.yml
+Dockerfile
